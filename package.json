@@ -1,0 +1,1 @@
+{"name":"octree-physics-lab","version":"1.0.0","type":"module","private":true,"scripts":{"test":"node --test","dev":"python3 -m http.server 8000"}}
