@@ -7,7 +7,7 @@ Three.jsによる3D剛体物理実験。独立した物理エンジンをJavaScr
 - ローカル: `npm run dev` → http://localhost:8000
 - テスト: `npm test` (Node.js 20以降、追加依存なし)
 
-描画はThree.js r170のCDN依存です。ネットワークとWebGL 2が必要です。
+描画はThree.js r170のCDN依存です。ネットワークが必要です。WebGL 2が使えない場合は同じThree.jsカメラ・物理演算を使うCanvas 2Dの簡易描画に切り替わります。
 
 ## アルゴリズム
 - AABBを用いた動的八分木：境界をまたぐ球は親に保持、すべての候補を問い合わせ、IDで重複除去。元の線形配列方式とは異なる。

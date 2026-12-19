@@ -5,9 +5,40 @@ const $=id=>document.getElementById(id);
 const world=new World(), colors=[0x37b6ca,0xf0b76a,0xb99bf1,0x76d7a3,0xf181a3,0x7a9ff5];
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101c2b);scene.fog=new THREE.Fog(0x101c2b,32,65);
 const camera=new THREE.PerspectiveCamera(46,1,.1,110);
-let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){$('error').hidden=false;$('error').textContent='WebGLを初期化できません。WebGL 2対応ブラウザが必要です。';throw e;}
+let renderer, fallback=false;
+try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){fallback=true;renderer=canvasRenderer();document.querySelector('.caption').lastChild.textContent=' SOFTWARE PREVIEW · WebGL unavailable';}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;$('scene').append(renderer.domElement);
+
+// Canvas fallback uses the same Three.js camera, quaternion and raycaster.
+// Only rasterization changes; collision simulation and all controls remain the same.
+function canvasRenderer(){
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');let w=1,h=1,dpr=1;
+ const project=(v)=>{const p=new THREE.Vector3(...v).project(camera);return [(p.x+1)*w/2,(1-p.y)*h/2,p.z];};
+ const segment=(a,b)=>{const p=project(a),q=project(b);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);};
+ const polygon=points=>{ctx.beginPath();points.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();};
+ const segments=(obj,color)=>{const a=obj.geometry.getAttribute('position');if(!a)return;ctx.beginPath();for(let i=0;i<a.count;i+=2)segment([a.getX(i),a.getY(i),a.getZ(i)],[a.getX(i+1),a.getY(i+1),a.getZ(i+1)]);ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke();};
+ return {domElement:canvas,shadowMap:{},setPixelRatio(n){dpr=n;},setSize(x,y){w=x;h=y;canvas.width=Math.round(x*dpr);canvas.height=Math.round(y*dpr);},
+ render(){
+  camera.updateMatrixWorld();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#101b29');bg.addColorStop(1,'#172b3d');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  polygon([[-7,0,-7],[7,0,-7],[7,0,7],[-7,0,7]]);ctx.fillStyle='#283b50';ctx.fill();ctx.strokeStyle='#6c99ad';ctx.stroke();
+  ctx.beginPath();for(let i=-6;i<=6;i++){segment([i,0,-7],[i,0,7]);segment([-7,0,i],[7,0,i]);}ctx.strokeStyle='#3e566a';ctx.stroke();
+  segments(treeLines,'#62bdcc45');
+  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
+  const draw=world.bodies.map(b=>({b,p:project(b.p),d:camera.position.distanceTo(new THREE.Vector3(...b.p))})).sort((a,b)=>b.d-a.d);
+  for(const {b,p} of draw){
+   const edge=project(V.add(b.p,[right.x*b.r,right.y*b.r,right.z*b.r]));const r=Math.max(1,Math.hypot(edge[0]-p[0],edge[1]-p[1]));if(p[2]>1||p[2]<-1)continue;
+   const ground=project([b.p[0],0,b.p[2]]);ctx.beginPath();ctx.ellipse(ground[0],ground[1],r*.95,r*.38,0,0,Math.PI*2);ctx.fillStyle='#030c16a0';ctx.fill();
+   const c=new THREE.Color(b.color);const base='#'+c.getHexString(),dark='#'+c.clone().multiplyScalar(.23).getHexString();const g=ctx.createRadialGradient(p[0]-r*.35,p[1]-r*.4,r*.08,p[0],p[1],r);g.addColorStop(0,'#f1f8ff');g.addColorStop(.4,base);g.addColorStop(1,dark);
+   ctx.beginPath();ctx.arc(p[0],p[1],r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+   // Mark the visible local axes on the sphere to show physical rotation.
+   ctx.save();ctx.clip();const q=new THREE.Quaternion(...b.q);const toward=V.norm(V.sub([camera.position.x,camera.position.y,camera.position.z],b.p));
+   for(const axis of [[1,0,0],[0,1,0],[0,0,1]]){const u=new THREE.Vector3(...axis).applyQuaternion(q).toArray();if(V.dot(u,toward)<0)continue;const tip=project(V.add(b.p,V.mul(u,b.r*.87)));ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(tip[0],tip[1]);ctx.lineWidth=Math.max(1,r*.10);ctx.strokeStyle='#263c50b0';ctx.stroke();ctx.beginPath();ctx.arc(tip[0],tip[1],Math.max(2,r*.1),0,Math.PI*2);ctx.fillStyle='#f1f9ff';ctx.fill();}ctx.restore();
+   if(selected===b){ctx.beginPath();ctx.arc(p[0],p[1],r+4,0,Math.PI*2);ctx.strokeStyle='#68f5df';ctx.lineWidth=2;ctx.stroke();}
+  }segments(normalLines,'#fca0c7');segments(velocityLines,'#f4d27f');
+ }
+ };
+}
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.49;controls.minDistance=7;controls.maxDistance=50;
 function resetCamera(){camera.position.set(16,12,20);controls.target.set(0,2,0);controls.update();}$('camera').onclick=resetCamera;resetCamera();
 scene.add(new THREE.HemisphereLight(0xd6ebff,0x283950,2.1));const light=new THREE.DirectionalLight(0xffe1c0,3.4);light.position.set(-6,14,7);light.castShadow=true;light.shadow.mapSize.set(2048,2048);Object.assign(light.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.5,far:35});light.shadow.normalBias=.025;scene.add(light);
