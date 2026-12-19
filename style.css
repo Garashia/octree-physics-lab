@@ -102,3 +102,14 @@ body:not(.player-mode) .viewport .overlay{display:flex}
  body:not(.player-mode) input[type=range]{height:28px;margin:0;touch-action:pan-y}
  body:not(.player-mode) .checks label,body:not(.player-mode) .wide,body:not(.player-mode) .twocol button{min-height:44px}
 }
+
+/* Explicit population input, incremental controls, and measured performance. */
+.scale-grid,.scale-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scale-grid label{margin:0;font-size:11px;min-width:0}
+.number-stepper{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:3px;margin-top:5px}
+.number-stepper button{font-size:24px;line-height:1;padding:3px;min-height:36px}
+.number-stepper input{background:#0c1725;border:1px solid #34475c;border-radius:7px;min-width:0;width:100%;padding:4px;color:#e6edf5;text-align:center;font:14px ui-monospace,monospace;appearance:textfield}
+.number-stepper input::-webkit-outer-spin-button,.number-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.scale-actions{margin-top:8px}.quality-label{display:flex;justify-content:space-between;align-items:center;gap:6px}.quality-label select{font:inherit;color:var(--ink);border:1px solid var(--border);border-radius:6px;background:#0d1929;padding:8px;min-width:0}
+.perf-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.perf-row div{padding:7px;border:1px solid var(--border);border-radius:6px;background:#0d1723}.perf-row small{font-size:10px;display:block;color:var(--muted)}.perf-row strong{font:18px ui-monospace,monospace;display:block;color:var(--accent);margin-top:4px}
+@media(max-width:780px),(pointer:coarse){.number-stepper{grid-template-columns:44px minmax(0,1fr) 44px}.number-stepper button,.number-stepper input,.scale-actions button,.quality-label select{min-height:44px}.number-stepper input{font-size:16px}}
