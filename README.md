@@ -19,3 +19,11 @@ Three.jsによる3D剛体物理実験。独立した物理エンジンをJavaScr
 
 ## 制約
 球のみ（一般凸多面体や回転OBB、ジョイントは未実装）。離散衝突検出なので極端な高速・小物体ではトンネリングがあり得ます。完全なCCDや継続接触のウォームスタート、スリープ、転がり抵抗の厳密モデルは未実装です。角速度に微小な数値減衰を入れています。接触・候補数は直近サブステップの観測値です。教育・実験用で、精密シミュレーションや生産利用の保証はありません。
+
+## プレイヤー操作
+
+初期シーンは黒いプレイヤー球のサンドボックス。WASD / 矢印キーでカメラ基準の移動、Spaceでジャンプ。接地時だけトルクを与え、床摩擦で走るので摩擦係数0ではその場で空転します。ジャンプは接地判定に基づく重心へのインパルスです。空中再ジャンプはできません。
+
+スマートフォンでは左下の十字キーと右下のジャンプボタンを表示します。指のスライドによる方向変更、斜め移動、移動とジャンプの同時操作、指離し・キャンセル時の入力解除を実装。デスクトップでも「タッチ操作」で表示できます。小画面の設定パネルは「設定」で開きます。
+
+UI設計参考: [Apple HIG: Game controls](https://developer.apple.com/design/human-interface-guidelines/game-controls), [Android Developers: Touch target size](https://developer.android.com/codelabs/jetpack-compose-accessibility), [MDN: Pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events).
