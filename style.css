@@ -45,3 +45,60 @@
  .touch-controls{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(7px + env(safe-area-inset-bottom))}
  .dpad{width:144px;height:144px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.jump{width:80px;height:80px}
 }
+
+/* Experiment mode: a persistent canvas + live settings, never a full-screen modal.
+   The controls scroll independently, so parameter and object changes remain visible. */
+.lab-help{display:none}body:not(.player-mode) .lab-help{display:inline}body:not(.player-mode) .player-help{display:none}
+body:not(.player-mode) .viewport .overlay,body:not(.player-mode) .viewport .viewbottom{display:block}
+body:not(.player-mode) .viewport .overlay{display:flex}
+@media(max-width:780px){
+ body:not(.player-mode){height:100dvh;min-height:0}
+ body:not(.player-mode) main{height:0;min-height:0;flex:1;display:flex;flex-direction:column;overflow:hidden}
+ body:not(.player-mode) .viewport{flex:0 0 43%;min-height:0;height:auto;border-bottom:1px solid #34475c}
+ body:not(.player-mode) aside{display:block;position:relative;inset:auto;z-index:2;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);padding-bottom:calc(12px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+ body:not(.player-mode) #settingsToggle{display:none}
+ body:not(.player-mode) #step{display:block}
+ body:not(.player-mode) .viewtop{top:8px}
+ body:not(.player-mode) .viewport .overlay{bottom:26px;left:12px;gap:9px}
+ body:not(.player-mode) .viewport .viewbottom{bottom:9px;left:12px;font-size:10px}
+ body:not(.player-mode) .scene-panel{padding:8px 12px 7px}
+ body:not(.player-mode) .scene-panel h2{display:none}
+ body:not(.player-mode) .presets{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;padding:1px 0 4px;overscroll-behavior-x:contain}
+ body:not(.player-mode) .presets button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 12px!important}
+ body:not(.player-mode) #description{margin-top:4px;line-height:1.35}
+ body:not(.player-mode) aside section{padding:10px 12px}
+ body:not(.player-mode) aside h2{margin:0 0 6px}
+ body:not(.player-mode) .physics-panel{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+ body:not(.player-mode) .physics-panel h2{grid-column:1/-1}
+ body:not(.player-mode) .physics-panel label{margin:0;min-width:0;font-size:12px;line-height:20px}
+ body:not(.player-mode) input[type=range]{height:28px;margin:0;touch-action:pan-y}
+ body:not(.player-mode) .body-panel .readout{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 8px;margin:0 0 7px;font-size:11px}
+ body:not(.player-mode) .body-panel .readout b{font-size:11px;text-align:right}
+ body:not(.player-mode) .twocol{grid-template-columns:1fr 1fr;gap:6px}
+ body:not(.player-mode) .wide{margin-top:6px}
+ body:not(.player-mode) .debug-panel .metrics{grid-template-columns:repeat(4,1fr);gap:5px}
+ body:not(.player-mode) .debug-panel .metrics div{padding:6px}
+ body:not(.player-mode) .debug-panel .metrics strong{font-size:17px}
+}
+@media(max-width:360px){
+ body:not(.player-mode) .header-right{gap:3px}
+ body:not(.player-mode) .header-right button{padding:5px;font-size:10px}
+ body:not(.player-mode) .physics-panel{gap:4px 10px}
+}
+@media(max-height:500px) and (pointer:coarse),(max-height:500px) and (max-width:1000px){
+ body:not(.player-mode){height:100dvh;min-height:0}
+ body:not(.player-mode) main{height:0;min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(266px,40%);gap:1px;overflow:hidden}
+ body:not(.player-mode) .viewport{height:100%;min-height:0;border-bottom:0}
+ body:not(.player-mode) aside{display:block;position:relative;inset:auto;min-width:0;min-height:0;overflow:auto;z-index:2;background:var(--panel);padding-bottom:calc(12px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ body:not(.player-mode) #settingsToggle{display:none}body:not(.player-mode) #step{display:block}
+ body:not(.player-mode) aside section{padding:10px}
+ body:not(.player-mode) .scene-panel h2{display:none}
+ body:not(.player-mode) .presets{display:flex;overflow:auto;gap:6px}
+ body:not(.player-mode) .presets button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 10px!important}
+ body:not(.player-mode) #description{margin-top:4px}
+ body:not(.player-mode) .physics-panel{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+ body:not(.player-mode) .physics-panel h2{grid-column:1/-1;margin:0 0 4px}
+ body:not(.player-mode) .physics-panel label{margin:0;min-width:0}
+ body:not(.player-mode) input[type=range]{height:28px;margin:0;touch-action:pan-y}
+ body:not(.player-mode) .checks label,body:not(.player-mode) .wide,body:not(.player-mode) .twocol button{min-height:44px}
+}
