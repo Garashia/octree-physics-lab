@@ -35,3 +35,9 @@ UI設計参考: [Apple HIG: Game controls](https://developer.apple.com/design/hu
 - オブジェクトはGPUインスタンシングで一括描画。250球超ではポリゴン数削減、影停止、デバッグ線の一部制限を行います。360度回転・選択・物理計算は全球に残ります。
 - 八分木は各物理ステップ1回構築。位置補正は既存接触をその場で再評価します。孤立した接地静止球はスリープし、接触・外力・重力変更で起きます。積み重なった接触連結体は保守的に休止しません。
 - `node scripts/benchmark.js`：レンダリングなし、固定3秒分の落下・静止ベンチマーク。端末別FPSを保証するものではありません。
+
+## 制作について / AI-generated project
+
+本プロジェクトは、Garashia の指示に基づき、ChatGPT（OpenAI）が生成・実装しました。
+
+This project was generated and developed by ChatGPT (OpenAI) following Garashia's directions.
